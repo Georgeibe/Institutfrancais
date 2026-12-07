@@ -1,0 +1,23 @@
+/* French reader: extra tense colours, verse layout, conjugation grid */
+:root{--TC:light-dark(#0e8f8f,#4fd6d6);--TS:light-dark(#8a6d00,#e0c040);--TM:light-dark(#b3005a,#ff6fb0);--TZ:light-dark(#5b4bd6,#a79bff)}
+.TC{--c:var(--TC)}.TS{--c:var(--TS)}.TM{--c:var(--TM)}.TZ{--c:var(--TZ)}
+.brand{font-size:22px}
+.pages.books button{padding:0 12px;white-space:nowrap}
+.ftitle{font:700 clamp(20px,2.4vw,26px)/1.25 "Gentium Book Plus",serif;font-variant:small-caps;margin:6px 0 18px;letter-spacing:.02em}
+.ftitle span{display:inline-block;color:var(--mute);margin-right:.6em;font-variant:normal}
+.sec.verse .t{font-size:calc(clamp(19px,2.3vw,23px) * var(--fs,1));line-height:1.6}
+.vl{padding-left:calc(var(--ind,0) * .6em)}
+.sec.verse .m{font-size:12px;line-height:1.6;padding-top:.35em}
+.wright{border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.wright h3{font:700 18px/1.3 "Gentium Book Plus",serif;font-variant:small-caps;margin:0 0 8px}
+.wright pre{font:calc(17px * var(--fs,1))/1.55 "Gentium Book Plus",serif;white-space:pre-wrap;margin:0;color:var(--ink)}
+.wright h4,.fnotes h4{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 4px}
+.wright .note,.fnotes p{color:var(--mute);font-size:14px;margin:4px 0;max-width:70ch}
+.fnotes{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
+#card .cjm{font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:12px 0 6px}
+#card .cjg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+#card .cjt{font:15px/1.35 "Gentium Book Plus",serif}
+#card .cjh{font:600 12px/1.2 system-ui,sans-serif;opacity:.75;margin-bottom:2px}
+#card .cjt .me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+#card .cjp{font-size:14px;margin-top:10px;opacity:.9}
+#card .ps{margin-top:2px}

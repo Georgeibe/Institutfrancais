@@ -1,0 +1,277 @@
+/* VOICE: a quiet study edition; the Greek is the hero, everything else steps back
+   IDEA: a reading text with a coloured verb key, cited by Stephanus page and section
+   PICTURE: the Greek page itself, verbs coloured by tense; the word card docked below
+   COLOUR and TYPE: paper white / night ink, six tense colours, Aegean blue for links; Gentium Book Plus + Inter
+   LAYOUT: slim header, sticky page strip and controls, one text column, card at the bottom */
+:root{color-scheme:light dark;
+--bg:light-dark(#eee2cb,#14130f);--ink:light-dark(#1c1a15,#ece8de);--mute:light-dark(#655d4e,#a29c8e);
+--line:light-dark(#d9c9aa,#2f2c25);--soft:light-dark(#e6d7ba,#1d1c17);--link:light-dark(#1f5fa8,#7fb2ee);
+--card:#2a2419;--cardink:#f7f0e2;--hi:light-dark(#fad66a,#5c4b00);
+--TP:light-dark(#0a922a,#4ed46a);--TI:light-dark(#cf6a06,#ffa54d);--TF:light-dark(#1f6fd0,#6fb0ff);
+--TA:light-dark(#d41c1c,#ff6b6b);--TX:light-dark(#8a1ee0,#c18bff);--TY:light-dark(#bf00bf,#ff7bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible,.w:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding-inline:max(4vw,16px)}
+
+/* header */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.brand{font:700 24px/1 "Gentium Book Plus",serif;text-decoration:none;color:var(--ink)}
+.brand small{display:block;font:400 12px/1.3 Inter,sans-serif;color:var(--mute);margin-top:3px}
+.spacer{flex:1}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;min-width:48px;min-height:40px;cursor:pointer;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* library */
+.hero{padding:clamp(28px,5vw,56px) 0 8px}
+.hero h1{font:700 clamp(32px,6vw,52px)/1.05 "Gentium Book Plus",serif;margin:0 0 10px;text-wrap:balance}
+.hero p{max-width:62ch;margin:0;color:var(--mute);font-size:17px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;padding:24px 0 48px}
+.book{display:block;border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);background:var(--soft)}
+.book:hover{border-color:var(--ink)}
+.book .gr{font:700 26px/1.15 "Gentium Book Plus",serif}
+.book .au{color:var(--mute);margin:2px 0 10px}
+.book .meta{font-size:14px;color:var(--mute)}
+.book.soon{opacity:.6;pointer-events:none}
+.book .tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-top:10px}
+.howto{border-top:1px solid var(--line);padding:24px 0 56px;color:var(--mute);font-size:15px}
+.howto h2{font:700 20px/1.2 "Gentium Book Plus",serif;color:var(--ink);margin:0 0 8px}
+
+/* reader controls */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.title{display:flex;align-items:baseline;gap:10px;padding-top:10px}
+.title a{text-decoration:none;font-size:15px;white-space:nowrap}
+.title h1{font:700 22px/1.2 "Gentium Book Plus",serif;margin:0}
+.pages{display:flex;gap:4px;overflow-x:auto;padding:8px 0;scroll-snap-type:x proximity;scrollbar-width:thin}
+.pages button{flex:none;min-width:44px;height:44px;border:1px solid var(--line);background:none;border-radius:8px;font-weight:600;cursor:pointer;scroll-snap-align:center}
+.pages button:disabled{opacity:.35;cursor:default}
+.pages button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:0 0 10px}
+.key{display:flex;flex-wrap:wrap;gap:6px}
+.key button{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:none;font-size:14px;cursor:pointer}
+.key button i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.key button[aria-pressed=false]{opacity:.45}.key button[aria-pressed=false] i{background:none;border:2px solid var(--c)}
+.opts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.opts label{font-size:14px;color:var(--mute)}
+select{min-height:40px;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font-size:15px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* text */
+main.read{padding-top:18px;padding-bottom:260px}
+.sec{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:0 10px;margin:0 0 16px}
+.m{font:700 15px/2 Inter,sans-serif;color:var(--mute);text-align:right;padding-top:.4em}
+.t{font:calc(clamp(21px,2.6vw,26px) * var(--fs,1))/1.75 "Gentium Book Plus",serif;margin:0}
+.tr{grid-column:2;margin:4px 0 6px;font-size:calc(16px * var(--fs,1));line-height:1.6;color:var(--mute);border-left:3px solid var(--line);padding-left:12px;max-width:70ch}
+.w{cursor:pointer;border-radius:4px}
+.w:hover{background:var(--soft)}
+.vb{color:var(--c);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em;text-decoration-skip-ink:none}
+.vb.off{color:inherit;text-decoration:none}
+.vb.ptc,.vb.inf{text-decoration:none}
+.ptc-bi .vb.ptc,.inf-bi .vb.inf{font-style:italic;font-weight:700}
+.ptc-it .vb.ptc,.inf-it .vb.inf{font-style:italic}
+.ptc-dot .vb.ptc,.inf-dot .vb.inf{text-decoration:underline dotted;text-decoration-thickness:3px}
+.ptc-dash .vb.ptc,.inf-dash .vb.inf{text-decoration:underline dashed;text-decoration-thickness:2px}
+.ptc-wavy .vb.ptc,.inf-wavy .vb.inf{text-decoration:underline wavy;text-decoration-thickness:1.5px}
+.ptc-dbl .vb.ptc,.inf-dbl .vb.inf{text-decoration:underline double;text-decoration-thickness:1.5px}
+.ptc-over .vb.ptc,.inf-over .vb.inf{text-decoration:overline;text-decoration-thickness:2px}
+.ptc-box .vb.ptc,.inf-box .vb.inf{outline:1.5px solid var(--c);outline-offset:1px;border-radius:4px}
+.ptc-strike .vb.ptc,.inf-strike .vb.inf{text-decoration:line-through;text-decoration-thickness:2px}
+.read .vb.off{font-style:normal;font-weight:400;text-decoration:none;outline:none}
+.same{box-shadow:inset 0 -3px 0 var(--link)}
+.sel{background:var(--hi)!important}
+.TP{--c:var(--TP)}.TI{--c:var(--TI)}.TF{--c:var(--TF)}.TA{--c:var(--TA)}.TX{--c:var(--TX)}.TY{--c:var(--TY)}
+.legend{color:var(--mute);font-size:13px;margin:28px 0 0;max-width:70ch}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+
+/* vocabulary panel */
+.vocab{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:0 0 18px;background:var(--soft)}
+.vocab h2{font:700 18px/1.3 "Gentium Book Plus",serif;margin:8px 0}
+.vocab table{width:100%;border-collapse:collapse;font-size:15px}
+.vocab td{padding:6px 6px 6px 0;border-top:1px solid var(--line);vertical-align:top}
+.vocab td.g{font:18px/1.3 "Gentium Book Plus",serif;white-space:nowrap}
+.vocab td.n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vocab .gl{white-space:pre-line}
+
+/* word card */
+#card{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(580px,calc(100% - 24px));background:var(--card);color:var(--cardink);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px #0006;display:none;z-index:10}
+#card.on{display:block}
+#card .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-right:40px}
+#card .lem{font:700 22px/1.2 "Gentium Book Plus",serif}
+#card .cnt{font-size:13px;opacity:.75;white-space:nowrap}
+#card .gl{margin:6px 0 4px;white-space:pre-line;font-size:16px}
+#card .ps{font-size:14px;opacity:.85}
+#card{max-height:85vh;overflow-y:auto}
+#card .dc{margin-top:4px;font-size:14px;opacity:.85}
+#card .pd table{border-collapse:collapse;margin-top:10px;font:17px/1.3 "Gentium Book Plus",serif}
+#card .pd th{font:600 12px/1.2 system-ui,sans-serif;opacity:.7;text-align:left;padding:4px 14px 4px 0}
+#card .pd td{padding:3px 18px 3px 0}
+#card .pd td.rc{opacity:.5;font-style:italic}
+#card .pd .art{opacity:.6;font-style:normal}
+#card .pd td.me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+#card .pd .note{font-size:12px;opacity:.65;margin:8px 0 0}
+#card .ft{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#card .ft button{min-height:40px;padding:0 12px;border:1px solid #fff4;border-radius:8px;background:none;cursor:pointer;font-size:14px}
+#card .x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;opacity:.7}
+.empty{color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding:18px 0 32px}
+@media (prefers-reduced-motion:no-preference){#card.on{animation:up .18s ease-out}@keyframes up{from{opacity:0;translate:0 10px}}}
+@media (max-width:600px){.bar{position:static}.sec{grid-template-columns:2.4em minmax(0,1fr);gap:0 6px}.brand small{display:none}.title h1{font-size:19px}}
+
+.gearw{position:relative;display:inline-flex}
+.gear{min-height:36px;min-width:36px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:none;font-size:18px;line-height:1;cursor:pointer;color:var(--mute)}
+.gear[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.marks{position:absolute;top:calc(100% + 6px);right:0;z-index:30;display:grid;gap:10px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:230px}
+.marks[hidden]{display:none}
+.marks div{display:grid;gap:4px}.marks label{font-size:13px;color:var(--mute)}.marks select{font-size:15px;padding:4px}
+#card .cxb{margin-top:10px;padding:10px 12px;border-left:3px solid #e0b84a;background:#ffffff0d;border-radius:6px}
+#card .cxh{font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:5px}
+#card .cxn{font-weight:600;font-size:16px}#card .cxn .lat{font-weight:400;font-style:italic;opacity:.7;font-size:14px}
+#card .cxe{font-size:14px;margin-top:5px;opacity:.9}#card .cxw{font-size:14px;margin-top:4px}#card .cxw b{font:700 16px "Gentium Book Plus",serif}
+#card .cx .note{font-size:12px;opacity:.6;margin:6px 0 0}
+.read .cx-me,.read .cx-m{background:var(--hi);border-radius:4px}
+.read .id-m{background:#7fc8b44d;border-radius:4px;box-shadow:inset 0 -2px 0 #3a9c86}
+#card .idb{border-left-color:#3a9c86}
+.read .cx-g{outline:2px dashed #b9770e;outline-offset:2px;border-radius:4px}
+
+/* bookmark */
+.bm{position:fixed;top:0;right:0;z-index:30;width:26px;height:44px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bm[hidden]{display:none}
+.bm svg{width:18px;height:30px;display:block;margin:0 auto auto;fill:#c62828;fill-opacity:.18;stroke:#c62828;stroke-width:1.6;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));transition:fill-opacity .15s}
+.bm[aria-pressed=true] svg{fill-opacity:1}
+.bm:active svg{fill-opacity:.6}
+@media (max-width:1100px){body.reading .top .wrap,body.reading .bar .wrap{padding-right:34px}}
+.sec.bmk>.m{color:#c62828;font-weight:700}
+.sec.bmk>.m::before{content:"";display:inline-block;width:.55em;height:.85em;margin-right:.25em;background:#c62828;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);vertical-align:-.05em}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-150%);z-index:40;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:transform .2s,opacity .2s;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+.cont{display:flex;align-items:center;gap:12px;margin:0 0 22px;padding:12px 16px;border:1px solid var(--line);border-left:4px solid #c62828;border-radius:10px;text-decoration:none;color:inherit}
+.cont svg{width:16px;height:24px;fill:#c62828;flex:none}
+
+#card .gov{margin:6px 0 6px;padding:7px 9px;background:rgba(255,255,255,.07);border-radius:8px;font-size:14px}
+#card .govh{font-size:11px;text-transform:uppercase;letter-spacing:.05em;opacity:.6;margin-bottom:3px}
+#card .govr{margin:3px 0;line-height:1.4}#card .govr i{opacity:.75}
+#card .gc{display:inline-block;font-size:11.5px;font-weight:600;padding:0 5px;border-radius:5px;margin-right:3px;color:#fff;white-space:nowrap}
+#card .gc.gen{background:#8a5a2b}#card .gc.dat{background:#2b6e8a}#card .gc.acc{background:#5a6e2b}#card .gc.inf{background:#7a4a8a}
+#card .gove{font-size:13px;opacity:.75;margin:1px 0 4px 6px}#card .gove span{font-style:italic}#card .gove a{color:inherit;opacity:.85}
+
+#card .pt { margin: 6px 0 2px; font-size: 15px; }
+#card .pth { opacity: .65; font-size: 13px; font-style: italic; }
+#card .gc.nil { background: #5f5a52; }
+.tabs{display:flex;gap:6px;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{font:600 16px/1 inherit;font-family:inherit;padding:10px 14px;border:0;background:none;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.title a{flex-shrink:0}
+.ptitle{font:600 18px/1.3 "Gentium Book Plus",serif;color:var(--mute);margin:6px 0 0}
+#card .chd{margin:6px 0 2px;font-size:14px;opacity:.85}
+#card .lsjm{background:none;border:1px solid currentColor;border-radius:10px;color:inherit;opacity:.8;font:inherit;font-size:13px;padding:0 8px;margin-left:4px;cursor:pointer}
+.conts{display:flex;flex-direction:column;gap:8px;margin:0 0 22px}
+.conts .cont{margin:0}
+/* Cherny: translation from Russian (js/compose.js) */
+.cmp{margin:36px 0 10px;padding:18px 18px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.cmp h2{font:700 21px/1.25 "Gentium Book Plus",serif;margin:0 0 6px}.cmp h3{font:700 16px/1.3 Inter,sans-serif;margin:10px 0 4px}.cmp h4{margin:8px 0 2px;font-size:14px}
+.cmp-src,.cmp-help{font-size:13.5px;color:var(--mute);margin:0 0 12px}.cmp-help{margin:14px 0 0}
+.cmp-nav{display:flex;align-items:center;gap:8px}.cmp-nav span{flex:1;text-align:center;color:var(--mute);font-size:14px}
+.cmp-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}
+.cmp-dots i{width:11px;height:11px;border-radius:50%;background:var(--line);cursor:pointer}.cmp-dots i.cur{outline:2px solid var(--ink)}.cmp-dots i.ok{background:var(--TP)}.cmp-dots i.bad{background:var(--TA)}
+.cmp-ru{font:clamp(20px,2.4vw,24px)/1.45 "Gentium Book Plus",serif;margin:10px 0 14px}
+.cmp-ans{min-height:58px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:text}
+.cmp .chip{font:21px "Gentium Book Plus",serif;padding:3px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);cursor:pointer}
+.cmp .chip.ok,.cmp .chip.ok0{border-color:var(--TP);color:var(--TP)}.cmp .chip.bad{border-color:var(--TA);color:var(--TA);text-decoration:line-through}
+.cmp .chip.warn,.cmp .chip.form,.cmp .chip.out{border-color:var(--TI);color:var(--TI)}
+#cinp{flex:1;min-width:140px;border:0;outline:0;background:none;font:21px "Gentium Book Plus",serif;color:var(--ink);padding:4px}
+.cmp-sug{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;max-height:310px;overflow:auto}
+.cmp-sug button{display:flex;flex-direction:column;align-items:flex-start;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.cmp-sug button.les{border-color:var(--mute)}
+.cmp-sug b{font:400 20px "Gentium Book Plus",serif}.cmp-sug small{font-size:11.5px;color:var(--mute)}.cmp .more{color:var(--mute);font-size:13px;align-self:center}
+.cmp-act{display:flex;gap:8px;flex-wrap:wrap}.cmp-act .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmp-res{margin-top:12px;font-size:15px}.cmp-res .fb{margin:0;padding-left:20px}.cmp-res li{margin:4px 0}
+.cmp-ok{color:var(--TP)}.cmp-w,.cmp-out{color:var(--TI)}.cmp-bad{color:var(--TA)}
+.cmp .why{border:1px solid var(--line);border-radius:6px;background:none;font-size:13px;padding:2px 8px;cursor:pointer;color:var(--ink)}
+.cmp-key{font:22px "Gentium Book Plus",serif;margin:8px 0 0}
+.cmp-voc{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14.5px}
+.cmp-voc .vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:3px 16px}.cmp-voc b,.cmp-voc .gw{font-family:"Gentium Book Plus",serif;font-size:17px}
+.cmp-voc summary{cursor:pointer;margin-top:10px;font-weight:600}
+
+#back{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:60;display:flex;gap:4px;background:#2a241c;color:#f3ead8;border-radius:22px;padding:4px;box-shadow:0 4px 16px #0004}
+#back button{background:none;border:0;color:inherit;font:inherit;font-size:15px;padding:8px 14px;cursor:pointer;border-radius:18px}
+#back .bx{padding:8px 10px;opacity:.7}
+.sec.flash{background:var(--hi);transition:background 1.5s;border-radius:6px}
+#card .govr.dim{opacity:.5}#card .here{font-size:12px;font-weight:600;color:#e8c46a;white-space:nowrap}
+
+.nts{grid-column:2;margin:2px 0 6px;max-width:70ch}
+.ntb{background:none;border:1px solid var(--line,#c9b99a);border-radius:12px;font:inherit;font-size:13px;padding:2px 10px;color:inherit;opacity:.75;cursor:pointer}
+.ntl{margin:8px 0 4px;padding:8px 12px;border-left:3px solid #b08a4a;font-size:15px;line-height:1.5;background:#0000000a;border-radius:0 6px 6px 0}
+.ntl p{margin:4px 0}.ntl b{font-weight:600}.ntl .nsrc{font-size:12px;opacity:.6;margin:0 0 6px}
+#card .degc { font-weight: 600; }
+/* lexicon */
+.lex{padding-top:20px;padding-bottom:56px}
+.lext{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lext h1{font:700 clamp(28px,5vw,40px)/1.1 "Gentium Book Plus",serif;margin:0}
+#lq{display:block;width:100%;box-sizing:border-box;margin:16px 0 6px;min-height:48px;padding:0 14px;font:20px "Gentium Book Plus",Inter,serif;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.lexhint{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.lres{display:flex;flex-direction:column}
+.lexr{display:flex;gap:10px;align-items:baseline;padding:8px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.lexr:hover{background:var(--soft)}
+.lexr b{font:700 19px/1.2 "Gentium Book Plus",serif;white-space:nowrap}
+.lexr span{flex:1;color:var(--mute);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lexr small{color:var(--mute);font-variant-numeric:tabular-nums}
+.lexe h2{font:700 32px/1.15 "Gentium Book Plus",serif;margin:12px 0 2px}
+.lexm{margin:0 0 10px;color:var(--mute);font-size:14px}
+.lexpos{font-style:italic}
+.lexg{font-size:18px;margin:0 0 10px;white-space:pre-line}
+.lexs{margin:0 0 10px;font-size:15px}
+.lexs .pth{color:var(--mute);font-style:italic;font-size:13px}
+.lexgov,.lexex{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:14px 0;background:var(--soft)}
+.lexgov h3,.lexex h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 6px}
+.lexgov .govr{margin:6px 0;line-height:1.45}.lexgov .govr i{color:var(--mute)}
+.lexgov .gc{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;border-radius:5px;margin-right:4px;color:#fff;white-space:nowrap}
+.lexgov .gc.gen{background:#8a5a2b}.lexgov .gc.dat{background:#2b6e8a}.lexgov .gc.acc{background:#5a6e2b}.lexgov .gc.inf{background:#7a4a8a}.lexgov .gc.nil{background:#5f5a52}
+.lexgov .gove{font-size:14px;color:var(--mute);margin:1px 0 4px 8px}.lexgov .gove span{font-style:italic;font-family:"Gentium Book Plus",serif;font-size:16px}
+.lexex p{margin:8px 0;line-height:1.5}
+.lexex p span{font:17px/1.5 "Gentium Book Plus",serif}
+.lexex p b{background:var(--hi);border-radius:3px;padding:0 2px}
+.lexex a,.lexgov a{font-size:14px;white-space:nowrap}
+.lexnoun table{border-collapse:collapse;margin-top:4px;font:19px/1.3 "Gentium Book Plus",serif}
+.lexnoun th{font:600 12px/1.2 system-ui,sans-serif;color:var(--mute);text-align:left;padding:4px 18px 4px 0}
+.lexnoun td{padding:3px 24px 3px 0}
+.lexnoun td.rc{color:var(--mute);font-style:italic}
+.lexnoun .art{color:var(--mute);font-style:normal}
+.lexnoun .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lexnoun .lexm{margin:0 0 4px;font-size:15px;color:var(--ink)}
+
+.fsl{font-size:13px;color:var(--mute)}.fsrow{display:flex !important;align-items:center;gap:10px}.fsrow button{min-width:56px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;font-size:18px;font-weight:600}.fsrow button small{font-size:13px}#fsv{min-width:3.5em;text-align:center;font-size:15px}
+/* reading pages: the column widens with the text size, so larger type does not leave wide empty margins */
+body.reading .wrap{max-width:calc(980px * var(--fs,1))}
+@media (min-width:601px) and (max-width:1366px){body.reading .wrap{padding-inline:max(2.5vw,16px)}}
+.krimg { display: block; max-width: 100%; max-height: 220px; margin: .4em 0; background: #fff; border-radius: 4px; }
+.adjt + .adjt{margin-top:12px}
+/* verb paradigm */
+.vtabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.vtabs.vv{margin-top:6px}
+.vtab{font:500 13px/1.2 system-ui,sans-serif;padding:5px 10px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.18));background:transparent;color:inherit;cursor:pointer}
+.vtab.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;font-weight:650}
+.vlab{font:500 13px/1.2 system-ui,sans-serif;opacity:.7;margin:8px 0 0}
+.vscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.vbt{border-collapse:collapse;margin-top:8px}
+#card .pd table.vbt,.lexnoun table.vbt{font-size:16px}
+#card .pd table.vbt td,.lexnoun table.vbt td{padding:3px 14px 3px 0;white-space:nowrap}
+table.vbt td.vpt{white-space:normal}
+table.vbt span.rc{opacity:.55;font-style:italic}
+.lexnoun table.vbt span.rc{opacity:1;color:var(--mute)}
+table.vbt span.me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+table.vnf th{min-width:90px}
+table.vbt th{white-space:nowrap;padding-right:10px}
+#card .pd table.vbt{font-size:15px}
+#card .pd table.vbt td{padding-right:10px}
+table.vbt .art,.adjt .art{opacity:.6;font-style:normal}
+.lexnoun .adjt .art,.lexnoun table.vbt .art{opacity:1;color:var(--mute)}
+.dicts{min-width:210px;gap:8px}
+.dicts .dck{display:flex;align-items:center;gap:8px;font-size:15px;color:inherit;cursor:pointer}
+.dicts .dck input{width:18px;height:18px}
