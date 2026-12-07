@@ -10,7 +10,8 @@ const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 
 const TEXTS = [
   { id: 'fables', fr: 'Fables', title: { en: 'Fables', ru: 'Басни', ka: 'იგავ-არაკები' }, author: { en: 'Jean de La Fontaine', ru: 'Жан де Лафонтен', ka: 'ჟან დე ლაფონტენი' },
     unit: { en: 'Fable', ru: 'Басня', ka: 'იგავი' }, books: { 1: 'data/fables-1.json' }, nbooks: 12,
-    enLabel: { en: 'English — E. Wright (1841), verse', ru: 'Английский — Э. Райт (1841), стихи', ka: 'ინგლისური — ე. რაიტი (1841), ლექსად' },
+    enLabel: { en: 'English (experimental)', ru: 'Английский (экспериментальный)', ka: 'ინგლისური (ექსპერიმენტული)' },
+    wrLabel: { en: 'English — E. Wright (1841), verse, whole fable', ru: 'Английский — Э. Райт (1841), стихи, целиком', ka: 'ინგლისური — ე. რაიტი (1841), ლექსად, მთლიანად' },
     ruLabel: { en: 'Russian (experimental)', ru: 'Русский (экспериментальный)', ka: 'რუსული (ექსპერიმენტული)' },
     kaLabel: { en: 'Georgian (experimental)', ru: 'Грузинский (экспериментальный)', ka: 'ქართული (ექსპერიმენტული)' },
     src: { en: 'French text: Fables de La Fontaine, Paris, Bernardin-Béchet, 1874 (Wikisource, proofread). English: Elizur Wright, 1841 (Project Gutenberg).',
@@ -64,7 +65,7 @@ const LI = { en: 0, ru: 1, ka: 2 };
 // ---------- routing ----------
 let text = null, book = 1, page = 1, D = null, selWord = null, curVerb = null, CONJ = null;
 const CACHE = {};
-const load = f => CACHE[f] || (CACHE[f] = fetch(f + '?v=f1').then(r => r.json()));
+const load = f => CACHE[f] || (CACHE[f] = fetch(f + '?v=f2').then(r => r.json()));
 const href = (x, b, p) => `#${x.id}-${b}-${p}`;
 function route() {
   hide();
@@ -107,7 +108,7 @@ function reader() {
           <span class="gearw"><button class="gear" id="gear" aria-expanded="false" title="${esc(t().marks)}">⚙</button><div class="marks" id="marks" hidden><div><span class="fsl">${esc(t().fs)}</span><div class="fsrow"><button id="fsdn"><small>A</small>−</button><span id="fsv">${Math.round(S.fs * 100)}%</span><button id="fsup">A+</button></div></div></div></span></div>
         <div class="opts">
           <label for="tr">${esc(t().trans)}</label>
-          <select id="tr"><option value="none">${esc(t().none)}</option><option value="en">${esc(x.enLabel[S.lang])}</option>
+          <select id="tr"><option value="none">${esc(t().none)}</option><option value="en">${esc(x.enLabel[S.lang])}</option><option value="wr">${esc(x.wrLabel[S.lang])}</option>
             <option value="ru" ${hasRu ? '' : 'disabled'}>${esc(x.ruLabel[S.lang])}${hasRu ? '' : ' — ' + esc(t().soon)}</option>
             <option value="ka" ${hasKa ? '' : 'disabled'}>${esc(x.kaLabel[S.lang])}${hasKa ? '' : ' — ' + esc(t().soon)}</option></select>
           <button class="btn" id="vb" aria-pressed="${S.vocab}">${esc(t().vocab)}</button>
@@ -120,7 +121,7 @@ function reader() {
   document.querySelectorAll('.pages [aria-current=true]').forEach(c => c.scrollIntoView({ inline: 'center', block: 'nearest' }));
 }
 
-const gloss = l => l[3 + (LI[S.tr] ?? LI[S.lang] ?? 0)] || l[3] || '';
+const gloss = l => l[3 + (S.tr === 'wr' ? 0 : (LI[S.tr] ?? LI[S.lang] ?? 0))] || l[3] || '';
 function wordHTML(line) {
   let out = '', cur = 0;
   for (const [s, e, id] of line[2]) {
@@ -144,14 +145,14 @@ function vocabHTML(p) {
 }
 function renderText() {
   const p = D.pages.find(x => x.n === page), i = D.pages.indexOf(p);
-  const tr = ['ru', 'ka'].includes(S.tr) ? (D.tr[S.tr] || {}) : null;
+  const tr = ['en', 'ru', 'ka'].includes(S.tr) ? (D.tr[S.tr] || {}) : null;
   let h = (S.vocab ? vocabHTML(p) : '') + `<h2 class="ftitle"><span>${ROMAN[p.n] || p.n}</span>${esc(p.title.replace(/^[IVXL]+\s+/, ''))}</h2>`;
   p.secs.forEach(([a, b], k) => {
     const key = `${p.n}.${k + 1}`;
     h += `<div class="sec verse" id="s${key}"><span class="m">${a + 1}</span><div class="t">${p.lines.slice(a, b + 1).map(ln =>
       `<div class="vl" style="--ind:${ln[0]}">${wordHTML(ln)}</div>`).join('')}</div>${tr && tr[key] ? `<p class="tr">${esc(tr[key])}</p>` : ''}</div>`;
   });
-  if (S.tr === 'en' && p.en) h += `<section class="wright"><h3>${esc(p.en_title)}</h3><pre>${esc(p.en)}</pre><p class="note">${esc(t().wright)}</p>${p.en_notes.length ? `<h4>${esc(t().en_notes)}</h4>${p.en_notes.map(n => `<p class="note">${esc(n)}</p>`).join('')}` : ''}</section>`;
+  if (S.tr === 'wr' && p.en) h += `<section class="wright"><h3>${esc(p.en_title)}</h3><pre>${esc(p.en)}</pre><p class="note">${esc(t().wright)}</p>${p.en_notes.length ? `<h4>${esc(t().en_notes)}</h4>${p.en_notes.map(n => `<p class="note">${esc(n)}</p>`).join('')}` : ''}</section>`;
   if (p.notes.length) h += `<section class="fnotes"><h4>${esc(t().notes)}</h4>${p.notes.map(n => `<p>${esc(n.replace(/^↑\s*/, ''))}</p>`).join('')}</section>`;
   h += `<div class="pager">${i > 0 ? `<a class="btn" href="${href(text, book, D.pages[i - 1].n)}">← ${D.pages[i - 1].n}</a>` : '<span></span>'}${i < D.pages.length - 1 ? `<a class="btn" href="${href(text, book, D.pages[i + 1].n)}">${D.pages[i + 1].n} →</a>` : ''}</div>
     <p class="legend">${esc(t().legend)}</p><p class="legend">${esc(text.src[S.lang])}</p>`;
