@@ -69,6 +69,8 @@ const load = f => CACHE[f] || (CACHE[f] = fetch(f + '?v=f2').then(r => r.json())
 const href = (x, b, p) => `#${x.id}-${b}-${p}`;
 function route() {
   hide();
+  const cj = location.hash.match(/^#conj(?:\/(.*))?$/);
+  if (cj) { (CONJ ? Promise.resolve(CONJ) : load('data/conj.json').then(c => (CONJ = c))).then(() => conjPage(cj[1] ? decodeURIComponent(cj[1]) : '')); return; }
   const m = location.hash.match(/^#([a-z]+)-(\d+)-(\d+)$/);
   const x = m && TEXTS.find(y => y.id === m[1]);
   if (!x || !x.books[+m[2]]) return library();
@@ -86,7 +88,7 @@ function chrome() {
 
 function library() {
   chrome(); text = null;
-  $('app').innerHTML = `<div class="wrap"><section class="hero"><h1>${esc(t().lib_h)}</h1><p>${esc(t().lib_p)}</p></section>
+  $('app').innerHTML = `<div class="wrap"><section class="hero"><h1>${esc(t().lib_h)}</h1><p>${esc(t().lib_p)}</p><p><a class="btn cjbtn" href="#conj">${esc(cl().open)}</a></p></section>
     <div class="shelf">${TEXTS.map(x => { const l = S.last[x.id] || [1, 1];
       return `<a class="book" href="${href(x, l[0], l[1])}"><div class="gr">${esc(x.fr)}</div><div class="au">${esc(x.author[S.lang])}</div>
       <div class="meta">${esc(x.title[S.lang])} · ${esc(t().book)} I</div><span class="tag">${esc(t().open)}</span></a>`; }).join('')}
@@ -175,26 +177,84 @@ function show(el) {
   $('card').classList.add('on');
 }
 function hide() { $('card') && $('card').classList.remove('on'); document.querySelectorAll('.sel,.same').forEach(x => x.classList.remove('sel', 'same')); selWord = null; }
-const CONJ_ORDER = [['ind', ['présent', 'imparfait', 'passé-simple', 'futur-simple', 'passé-composé', 'plus-que-parfait', 'passé-antérieur', 'futur-antérieur']],
-  ['con', ['présent', 'passé']], ['sub', ['présent', 'imparfait', 'passé', 'plus-que-parfait']], ['imp', ['imperatif-présent']]];
-function conjHTML(v, form) {
-  const C = CONJ[v]; if (!C) return '';
-  const f0 = form.toLowerCase().replace(/’/g, "'");
-  const hit = s => s && s.toLowerCase().split(/\s+/).pop().replace(/^.*'/, '') === f0.replace(/^.*'/, '');
-  let h = '';
-  for (const [m, ts] of CONJ_ORDER) {
-    h += `<div class="cjm">${esc(t().moods[m])}</div><div class="cjg">`;
-    for (const tn of ts) {
-      const F = C[m + ':' + tn]; if (!F || !F.some(Boolean)) continue;
-      h += `<div class="cjt"><div class="cjh">${esc(t().tn[tn] || tn)}</div>${F.map(x => x ? `<div class="${hit(x) ? 'me' : ''}">${esc(x)}</div>` : '').join('')}</div>`;
+// ---------- conjugation (layout after the usual French conjugators) ----------
+const CJ_LAB = {
+  en: { mood: { ind: 'indicative', sub: 'subjunctive', con: 'conditional', par: 'participle', imp: 'imperative', inf: 'infinitive' },
+    tn: { 'présent': 'present', 'imparfait': 'imperfect', 'futur': 'future', 'passé simple': 'simple past', 'passé composé': 'compound past', 'plus-que-parfait': 'pluperfect', 'passé antérieur': 'past anterior', 'futur antérieur': 'future perfect', 'passé': 'past', 'passé 1re forme': 'past, 1st form', 'passé 2e forme': 'past, 2nd form (literary)' },
+    grp: g => `${g === 1 ? '1st' : g === 2 ? '2nd' : '3rd'} group`, aux: 'auxiliary', ms: 'm. sg.', mp: 'm. pl.', fs: 'f. sg.', fp: 'f. pl.', q: 'Find a verb (infinitive or any form)', none: 'Not found among the verbs of the texts', title: 'Conjugation', open: 'Conjugator', listv: n => `${n} verbs from the texts` },
+  ru: { mood: { ind: 'изъявительное', sub: 'сослагательное', con: 'условное', par: 'причастие', imp: 'повелительное', inf: 'инфинитив' },
+    tn: { 'présent': 'настоящее', 'imparfait': 'имперфект', 'futur': 'будущее', 'passé simple': 'простое прошедшее', 'passé composé': 'сложное прошедшее', 'plus-que-parfait': 'давнопрошедшее', 'passé antérieur': 'предпрошедшее', 'futur antérieur': 'предбудущее', 'passé': 'прошедшее', 'passé 1re forme': 'прошедшее, 1-я форма', 'passé 2e forme': 'прошедшее, 2-я форма (книжн.)' },
+    grp: g => `${g}-я группа`, aux: 'вспомогательный', ms: 'м. ед.', mp: 'м. мн.', fs: 'ж. ед.', fp: 'ж. мн.', q: 'Найти глагол (инфинитив или любая форма)', none: 'Нет среди глаголов текстов', title: 'Спряжение', open: 'Спряжение глаголов', listv: n => `Глаголов из текстов: ${n}` },
+  ka: { mood: { ind: 'თხრობითი', sub: 'კავშირებითი', con: 'პირობითი', par: 'მიმღეობა', imp: 'ბრძანებითი', inf: 'ინფინიტივი' },
+    tn: { 'présent': 'აწმყო', 'imparfait': 'იმპერფექტი', 'futur': 'მყოფადი', 'passé simple': 'მარტივი წარსული', 'passé composé': 'რთული წარსული', 'plus-que-parfait': 'წინარეწარსული', 'passé antérieur': 'წინარე წარსული', 'futur antérieur': 'წინარე მყოფადი', 'passé': 'წარსული', 'passé 1re forme': 'წარსული, I ფორმა', 'passé 2e forme': 'წარსული, II ფორმა (წიგნ.)' },
+    grp: g => `${g === 1 ? 'I' : g === 2 ? 'II' : 'III'} ჯგუფი`, aux: 'დამხმარე', ms: 'მ. მხ.', mp: 'მ. მრ.', fs: 'მდ. მხ.', fp: 'მდ. მრ.', q: 'ზმნის ძებნა (ინფინიტივი ან ნებისმიერი ფორმა)', none: 'ტექსტების ზმნებში არ არის', title: 'უღლება', open: 'ზმნების უღლება', listv: n => `ზმნები ტექსტებიდან: ${n}` } };
+const cl = () => CJ_LAB[S.lang] || CJ_LAB.en;
+const MOOD_FR = { ind: 'Indicatif', sub: 'Subjonctif', con: 'Conditionnel', par: 'Participe', imp: 'Impératif', inf: 'Infinitif' };
+function cjData(v) {
+  const C = CONJ[v]; if (!C) return null;
+  const etre = (C['ind:passé-composé'] || [''])[0].startsWith('je suis');
+  const pp = (C.pp || '').split(/,\s*/), ms = pp[0] || '', mp = pp[1] || ms, fs = pp[2] || ms, fp = pp[3] || mp;
+  const noQue = a => (a || []).map(x => x.replace(/^que\s+|^qu'/, ''));
+  const g = v === 'aller' ? 3 : /er$/.test(v) ? 1 : /ir$/.test(v) && /issons$/.test((C['ind:présent'] || [])[3] || '') ? 2 : 3;
+  const ia = etre ? ['', 'sois ' + ms, '', 'soyons ' + mp, 'soyez ' + mp, ''] : ['', 'aie ' + ms, '', 'ayons ' + ms, 'ayez ' + ms, ''];
+  return { g, aux: etre ? 'être' : 'avoir', blocks: [
+    ['ind', [['présent', C['ind:présent']], ['imparfait', C['ind:imparfait']], ['futur', C['ind:futur-simple']], ['passé simple', C['ind:passé-simple']],
+      ['passé composé', C['ind:passé-composé']], ['plus-que-parfait', C['ind:plus-que-parfait']], ['passé antérieur', C['ind:passé-antérieur']], ['futur antérieur', C['ind:futur-antérieur']]]],
+    ['sub', [['présent', C['sub:présent']], ['imparfait', C['sub:imparfait']], ['passé', C['sub:passé']], ['plus-que-parfait', C['sub:plus-que-parfait']]]],
+    ['con', [['présent', C['con:présent']], ['passé 1re forme', C['con:passé']], ['passé 2e forme', noQue(C['sub:plus-que-parfait'])]]],
+    ['par', [['présent', [C.ppr]], ['passé composé', [(etre ? 'étant ' : 'ayant ') + ms]], ['passé', [ms, mp, fs, fp], 1]]],
+    ['imp', [['présent', C['imp:imperatif-présent']], ['passé', ia]]],
+    ['inf', [['présent', [v]], ['passé', [(etre ? 'être ' : 'avoir ') + ms]]]]] };
+}
+function cjForm(x, hit) {
+  const i = x.lastIndexOf(' '), j = x.lastIndexOf("'");
+  const k = Math.max(i, j);
+  const pre = k >= 0 ? x.slice(0, k + 1) : '', w = k >= 0 ? x.slice(k + 1) : x;
+  return `<div class="${hit ? 'me' : ''}">${pre ? `<span class="pr">${esc(pre)}</span>` : ''}${esc(w)}</div>`;
+}
+function conjHTML(v, form, head) {
+  const d = cjData(v); if (!d) return '';
+  const L = cl(), f0 = (form || '').toLowerCase().replace(/’/g, "'").replace(/^.*'/, '');
+  const hit = s => !!f0 && s.toLowerCase().split(/\s+/).pop().replace(/^.*'/, '') === f0;
+  let h = head ? `<div class="cjhd"><b>${esc(v)}</b> · ${esc(L.grp(d.g))} · ${esc(L.aux)}: <i>${esc(d.aux)}</i></div>` : `<div class="cjhd">${esc(L.grp(d.g))} · ${esc(L.aux)}: <i>${esc(d.aux)}</i> · <a href="#conj/${encodeURIComponent(v)}">${esc(L.title)} ↗</a></div>`;
+  for (const [m, ts] of d.blocks) {
+    h += `<div class="cjm">${MOOD_FR[m]} <small>${esc(L.mood[m])}</small></div><div class="cjg">`;
+    for (const [tn, F, gend] of ts) {
+      if (!F || !F.some(Boolean)) continue;
+      const rows = gend ? F.map((x, i) => x ? `<div class="${hit(x) ? 'me' : ''}"><span class="pr">${esc([L.ms, L.mp, L.fs, L.fp][i])}</span> ${esc(x)}</div>` : '').join('')
+        : F.map(x => x ? cjForm(x, hit(x)) : '').join('');
+      h += `<div class="cjt"><div class="cjh">${esc(tn[0].toUpperCase() + tn.slice(1))}<small>${esc(L.tn[tn] || '')}</small></div>${rows}</div>`;
     }
     h += '</div>';
   }
-  h += `<div class="cjp"><b>${esc(t().ppr)}:</b> ${esc(C.ppr)} · <b>${esc(t().pp)}:</b> ${esc(C.pp)}</div>`;
   return h;
+}
+let CJIDX = null;
+function cjIndex() {
+  if (CJIDX) return CJIDX;
+  CJIDX = new Map();
+  for (const v of Object.keys(CONJ)) {
+    CJIDX.set(v, v);
+    for (const [k, F] of Object.entries(CONJ[v])) for (const x of [].concat(F)) for (const w of String(x || '').toLowerCase().split(/[\s,]+/)) { const f = w.replace(/^.*'/, ''); if (f && !CJIDX.has(f)) CJIDX.set(f, v); }
+  }
+  return CJIDX;
+}
+function conjPage(v) {
+  chrome(); text = null;
+  const L = cl(), verbs = Object.keys(CONJ).sort((a, b) => a.localeCompare(b, 'fr'));
+  $('app').innerHTML = `<div class="wrap cjpage"><div class="title"><a href="#">${esc(t().back)}</a><h1>${esc(L.title)}</h1></div>
+    <form id="cjf" class="cjf"><input id="cjq" list="cjl" autocomplete="off" autocapitalize="off" placeholder="${esc(L.q)}" value="${esc(v || '')}"><datalist id="cjl">${verbs.map(x => `<option value="${esc(x)}">`).join('')}</datalist><button class="btn">→</button></form>
+    <div id="cjr" class="pd cjbig">${v ? (CONJ[v] ? conjHTML(v, '', true) : `<p class="note">${esc(L.none)}</p>`) : `<p class="note">${esc(L.listv(verbs.length))}</p><div class="cjlist">${verbs.map(x => `<a href="#conj/${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>`}</div></div>`;
 }
 
 // ---------- events ----------
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'cjf') return;
+  e.preventDefault();
+  const q = $('cjq').value.trim().toLowerCase().replace(/’/g, "'"); if (!q) return;
+  const idx = cjIndex(), v = CONJ[q] ? q : idx.get(q.replace(/^(que\s+|qu'|je\s+|j'|tu\s+|il\s+|elle\s+|on\s+|nous\s+|vous\s+|ils\s+|elles\s+)+/, '').split(/\s+/).pop()) || idx.get(q) || q;
+  location.hash = '#conj/' + encodeURIComponent(v);
+});
 document.addEventListener('click', e => {
   const lb = e.target.closest('.lang button');
   if (lb) { S.lang = lb.dataset.lang; save(); text ? reader() : library(); return; }

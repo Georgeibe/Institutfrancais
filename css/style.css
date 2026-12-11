@@ -275,3 +275,24 @@ table.vbt .art,.adjt .art{opacity:.6;font-style:normal}
 .dicts{min-width:210px;gap:8px}
 .dicts .dck{display:flex;align-items:center;gap:8px;font-size:15px;color:inherit;cursor:pointer}
 .dicts .dck input{width:18px;height:18px}
+/* conjugation tables */
+.pd .cjhd{font-size:14px;opacity:.85;margin:10px 0 2px}
+.pd .cjm{font:700 17px/1.2 "Gentium Book Plus",serif;margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid currentColor;border-bottom-color:color-mix(in srgb,currentColor 25%,transparent)}
+.pd .cjm small{font:400 12px system-ui,sans-serif;opacity:.65;margin-left:6px}
+.pd .cjg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px 16px}
+.pd .cjt{font:16px/1.35 "Gentium Book Plus",serif}
+.pd .cjh{font:600 13px/1.25 system-ui,sans-serif;margin-bottom:3px}
+.pd .cjh small{display:block;font-weight:400;font-size:11px;opacity:.6}
+.pd .cjt .pr{opacity:.55}
+.pd .cjt .me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em;font-weight:700}
+.cjpage .title{display:flex;gap:14px;align-items:baseline;margin:18px 0 10px}
+.cjpage h1{font:700 24px "Gentium Book Plus",serif;margin:0}
+.cjf{display:flex;gap:8px;margin:6px 0 4px}
+.cjf input{flex:1;min-height:44px;padding:0 12px;font-size:17px;border:1px solid #8886;border-radius:10px;background:transparent;color:inherit}
+.cjbig .cjt{font-size:18px}
+.cjbig .cjhd{font-size:16px}
+.cjbig .cjhd b{font:700 26px "Gentium Book Plus",serif;margin-right:4px}
+.cjlist{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 30px;font:17px "Gentium Book Plus",serif}
+.cjbtn{display:inline-flex;align-items:center;text-decoration:none}
+.cjpage .note{opacity:.7}
+#card .cjhd a{color:inherit}
